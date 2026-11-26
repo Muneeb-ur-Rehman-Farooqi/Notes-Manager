@@ -59,6 +59,9 @@
         <receiver
             android:name=".reminders.TimetableFreezeReceiver"
             android:exported="false" />
+        <receiver
+            android:name=".reminders.NotificationActionReceiver"
+            android:exported="false" />
 
     </application>
 

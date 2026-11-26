@@ -78,7 +78,8 @@ class StudyTaskReminderReceiver : BroadcastReceiver() {
             channelId = NotificationChannels.CHANNEL_STUDY_REMINDERS,
             notificationId = taskId.toInt(),
             title = task.title,
-            body = body
+            body = body,
+            taskId = taskId
         )
         val nextTrigger = now + 60L * 60L * 1000L
         ReminderScheduler.scheduleExactReminder(
