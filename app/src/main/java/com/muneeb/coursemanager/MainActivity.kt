@@ -58,6 +58,7 @@ import com.muneeb.coursemanager.ui.onboarding.OnboardingViewModel
 import com.muneeb.coursemanager.ui.screens.ShareImportViewModel
 import com.muneeb.coursemanager.ui.theme.NotesManagerTheme
 import com.muneeb.coursemanager.ui.theme.ThemePalette
+import com.muneeb.coursemanager.ui.util.MarkdownRenderer
 import com.muneeb.coursemanager.ui.util.RequestNotificationPermission
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -116,7 +117,7 @@ class MainActivity : ComponentActivity() {
             userPreferences = userPreferences
         )
 
-        // Purge stale Today tasks from previous days
+        // Purge stale Today tasks & warm up Markwon/LaTeX off the main thread
         val cleanupScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
         cleanupScope.launch {
             val todayStart = Calendar.getInstance().apply {
@@ -126,6 +127,9 @@ class MainActivity : ComponentActivity() {
                 set(Calendar.MILLISECOND, 0)
             }.timeInMillis
             studyTaskRepository.deleteStaleTodayTasks(todayStart)
+        }
+        cleanupScope.launch(Dispatchers.Default) {
+            MarkdownRenderer.warmUp(applicationContext)
         }
 
         // Re-arm the daily 4 PM ping on every launch

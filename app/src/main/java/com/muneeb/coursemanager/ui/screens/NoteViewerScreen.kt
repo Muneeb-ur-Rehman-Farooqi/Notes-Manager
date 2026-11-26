@@ -1,11 +1,8 @@
 package com.muneeb.coursemanager.ui.screens
 
-import android.view.ViewGroup
-import android.widget.TextView
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -16,21 +13,16 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.toArgb
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
@@ -38,7 +30,7 @@ import androidx.navigation.NavController
 import com.muneeb.coursemanager.data.repository.ItemRepository
 import com.muneeb.coursemanager.navigation.Routes
 import com.muneeb.coursemanager.ui.theme.LocalAppStyle
-import com.muneeb.coursemanager.ui.util.NoteMarkdown
+import com.muneeb.coursemanager.ui.util.MarkdownContent
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -112,14 +104,6 @@ fun NoteViewerScreen(
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val style = LocalAppStyle.current
-    val context = LocalContext.current
-    val markwon = remember { NoteMarkdown.createMarkwon(context) }
-    val renderedContent = remember(uiState.content) {
-        NoteMarkdown.prepare(uiState.content)
-    }
-    // Note content colors are content, not chrome — intentionally not migrated to AppStyle tokens
-    val onSurfaceArgb = MaterialTheme.colorScheme.onSurface.toArgb()
-    val surfaceArgb = MaterialTheme.colorScheme.surface.toArgb()
 
     Scaffold(
         topBar = {
@@ -185,23 +169,7 @@ fun NoteViewerScreen(
                             .verticalScroll(rememberScrollState())
                             .padding(16.dp)
                     ) {
-                        AndroidView(
-                            factory = { ctx ->
-                                TextView(ctx).apply {
-                                    layoutParams = ViewGroup.LayoutParams(
-                                        ViewGroup.LayoutParams.MATCH_PARENT,
-                                        ViewGroup.LayoutParams.WRAP_CONTENT
-                                    )
-                                }
-                            },
-                            update = { tv ->
-                                tv.textSize = NoteMarkdown.BODY_TEXT_SP
-                                tv.setTextColor(onSurfaceArgb)
-                                tv.setBackgroundColor(surfaceArgb)
-                                markwon.setMarkdown(tv, renderedContent)
-                            },
-                            modifier = Modifier.fillMaxWidth()
-                        )
+                        MarkdownContent(content = uiState.content)
                     }
                 }
             }
